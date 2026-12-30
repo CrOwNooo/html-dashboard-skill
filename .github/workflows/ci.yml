@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Sensitive pattern scan
+        run: python3 tools/scan_leaks.py
+      - name: Self tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Regenerate example data and check diff
+        run: |
+          python3 examples/sales-overview/generate.py
+          git diff --exit-code examples/sales-overview/data.json
+      - name: Build example dashboard
+        run: |
+          python3 tools/build_dashboard.py \
+            --data examples/sales-overview/data.json \
+            --out dist/sales-overview.html
+      - name: Static gate
+        run: |
+          python3 tools/preflight.py --html dist/sales-overview.html \
+            --today 2026-12-30 --max-lag-days 7 --min-rows rows=1000
+      - name: Render gate (skips if no browser)
+        run: |
+          python3 tools/render_check.py --html dist/sales-overview.html \
+            --min-kpi 4 --min-canvas 2 --min-table-rows 5 \
+            --expect-text "经营总览"
+      - name: Theme preview smoke
+        run: python3 tools/build_theme_preview.py --out dist/theme-preview.html

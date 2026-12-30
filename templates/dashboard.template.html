@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root {
+/*__THEME_VARS__*/
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color-scheme: var(--color-scheme, light); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--page-bg);
+  color: var(--text-1);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.app { max-width: 1360px; margin: 0 auto; padding: 28px 32px 44px; }
+
+.page-header {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 24px; margin-bottom: 20px;
+}
+.eyebrow {
+  font-size: 11px; font-weight: 700; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--brand-2); margin-bottom: 6px;
+}
+h1 { margin: 0; font-size: 28px; line-height: 1.25; letter-spacing: -.01em; }
+.subtitle { margin: 8px 0 0; max-width: 720px; color: var(--text-2); font-size: 14px; }
+.header-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.meta-pill {
+  display: flex; flex-direction: column; gap: 2px;
+  min-width: 118px; padding: 8px 12px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); box-shadow: var(--shadow);
+}
+.meta-label { font-size: 10px; letter-spacing: .06em; color: var(--text-3); }
+.meta-pill strong, .meta-pill span:last-child {
+  font-family: var(--font-mono); font-size: 12.5px; font-variant-numeric: tabular-nums;
+}
+
+.filterbar {
+  position: sticky; top: 10px; z-index: 20;
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 20px;
+  padding: 12px 16px; margin-bottom: 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.filter-label {
+  font-size: 11px; font-weight: 600; color: var(--text-3);
+  letter-spacing: .02em; white-space: nowrap;
+}
+.date-range { display: flex; align-items: center; gap: 6px; }
+.date-range input[type="date"] {
+  -webkit-appearance: none; appearance: none;
+  min-height: 34px; padding: 5px 9px;
+  color: var(--text-1); background: var(--card);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-family: var(--font-mono); font-size: 12px; font-variant-numeric: tabular-nums;
+}
+.date-range input[type="date"]:focus {
+  outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.date-sep { color: var(--text-3); font-size: 12px; }
+.preset-group { display: flex; flex-wrap: wrap; gap: 4px; }
+.preset, .chip, .btn-ghost {
+  -webkit-appearance: none; appearance: none;
+  border: 1px solid var(--border); background: transparent; color: var(--text-2);
+  border-radius: 999px; padding: 5px 10px; font-size: 12px; line-height: 1.4;
+  transition: background .14s, color .14s, border-color .14s;
+}
+.preset:hover, .chip:hover, .btn-ghost:hover {
+  color: var(--text-1); border-color: var(--text-3);
+}
+.preset.active, .chip.active {
+  color: var(--brand-2); background: var(--brand-soft); border-color: var(--brand);
+  font-weight: 600;
+}
+.btn-ghost { border-radius: var(--radius-sm); padding: 6px 12px; margin-left: auto; }
+.filter-dimensions { gap: 12px 18px; }
+.dim-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px; margin-bottom: 16px;
+}
+.kpi-card {
+  padding: 14px 16px; background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.kpi-label { font-size: 12px; color: var(--text-2); margin-bottom: 6px; }
+.kpi-value {
+  font-family: var(--font-mono); font-size: 25px; font-weight: 700;
+  line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.kpi-sub { margin-top: 6px; font-size: 11px; color: var(--text-3); }
+
+.empty-banner {
+  margin-bottom: 16px; padding: 12px 16px;
+  border: 1px dashed var(--border); border-radius: var(--radius);
+  background: var(--surface); color: var(--text-2); font-size: 13px;
+}
+
+.tabs {
+  display: flex; gap: 4px; padding: 4px; margin-bottom: 16px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); overflow-x: auto;
+}
+.tab {
+  -webkit-appearance: none; appearance: none; border: 0; background: transparent;
+  color: var(--text-2); padding: 8px 14px; border-radius: calc(var(--radius) - 3px);
+  font-size: 13px; white-space: nowrap; transition: background .14s, color .14s;
+}
+.tab:hover { color: var(--text-1); }
+.tab.active, .tab[aria-selected="true"] {
+  background: var(--brand-soft); color: var(--brand-2); font-weight: 600;
+}
+
+.grid.two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+.grid + .card, .grid + .grid { margin-top: 16px; }
+.card {
+  min-width: 0; padding: 18px 20px; background: var(--card);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.card-head {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 12px; margin-bottom: 10px;
+}
+.card-head h2 { margin: 0; font-size: 15px; line-height: 1.35; }
+.card-sub { margin: 3px 0 0; font-size: 11.5px; color: var(--text-3); }
+.badge {
+  flex: none; padding: 2px 7px; font-size: 9.5px; font-weight: 700;
+  letter-spacing: .08em; color: var(--brand-2); background: var(--brand-soft);
+  border-radius: 999px;
+}
+.chart-wrap { position: relative; width: 100%; height: 280px; }
+.chart-wrap.lg { height: 340px; }
+.chart-wrap.is-empty::after {
+  content: attr(data-empty);
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--card); color: var(--text-3); font-size: 13px;
+  border: 1px dashed var(--border-soft); border-radius: var(--radius-sm);
+}
+
+.insight-list { display: flex; flex-direction: column; gap: 12px; min-height: 240px; justify-content: center; }
+.insight-item {
+  display: grid; grid-template-columns: 26px 1fr; gap: 10px; align-items: start;
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+}
+.insight-index {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 24px; height: 24px; border-radius: 999px;
+  background: var(--brand-soft); color: var(--brand-2);
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+}
+.insight-text { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+.insight-text strong { color: var(--text-1); }
+
+.table-card { padding-bottom: 8px; }
+.table-scroll { max-height: 520px; overflow: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--border-soft); white-space: nowrap; }
+th {
+  position: sticky; top: 0; z-index: 1; text-align: left;
+  background: var(--surface); color: var(--text-2);
+  font-size: 11px; font-weight: 600; letter-spacing: .02em;
+}
+thead th.num, tbody td.num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: var(--card-hover); }
+tbody tr.total-row td { font-weight: 700; background: var(--surface); border-top: 1px solid var(--border); }
+.empty-cell { text-align: center !important; color: var(--text-3); padding: 24px 12px; }
+
+.page-foot {
+  margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border-soft);
+  color: var(--text-3); font-size: 11.5px; line-height: 1.7;
+}
+.page-foot p { margin: 0; }
+.page-foot .foot-meta { font-family: var(--font-mono); font-size: 10.5px; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 1024px) {
+  .app { padding: 24px 20px 36px; }
+  .grid.two { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .app { padding: 18px 14px 30px; }
+  .page-header { flex-direction: column; gap: 12px; }
+  .header-meta { justify-content: flex-start; }
+  h1 { font-size: 23px; }
+  .filterbar { position: static; }
+  .btn-ghost { margin-left: 0; }
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-value { font-size: 21px; }
+  .card { padding: 14px; }
+  .chart-wrap.lg { height: 280px; }
+  .chart-wrap { height: 250px; }
+}
+@media (max-width: 420px) {
+  .kpi-strip { grid-template-columns: 1fr; }
+  .filterbar { padding: 10px; }
+}
+@media print {
+  .filterbar, .tabs { display: none !important; }
+  .tab-panel[hidden] { display: block !important; }
+  .app { max-width: none; padding: 0; }
+  .card, .kpi-card, .meta-pill { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="page-header">
+    <div class="header-main">
+      <div class="eyebrow">DASHBOARD</div>
+      <h1 id="pageTitle">—</h1>
+      <p class="subtitle" id="pageSubtitle"></p>
+    </div>
+    <div class="header-meta">
+      <div class="meta-pill"><span class="meta-label">数据截止</span><strong id="dataAsOf">—</strong></div>
+      <div class="meta-pill"><span class="meta-label">生成时间</span><span id="generatedAt">—</span></div>
+    </div>
+  </header>
+
+  <section class="filterbar" aria-label="筛选条件">
+    <div class="filter-group">
+      <span class="filter-label">日期范围</span>
+      <div class="date-range">
+        <input type="date" id="dateStart" aria-label="开始日期">
+        <span class="date-sep">至</span>
+        <input type="date" id="dateEnd" aria-label="结束日期">
+      </div>
+      <div class="preset-group" role="group" aria-label="快捷日期范围">
+        <button type="button" class="preset" data-days="7">近7天</button>
+        <button type="button" class="preset" data-days="30">近30天</button>
+        <button type="button" class="preset" data-days="90">近90天</button>
+        <button type="button" class="preset" data-preset="all">全部</button>
+      </div>
+    </div>
+    <div id="dimensionFilters" class="filter-group filter-dimensions"></div>
+    <button type="button" id="resetBtn" class="btn-ghost">重置筛选</button>
+  </section>
+
+  <section class="kpi-strip" id="kpiStrip" aria-label="核心指标"></section>
+  <div id="emptyBanner" class="empty-banner" role="status" hidden>当前筛选无数据，请调整日期范围或维度筛选。</div>
+
+  <nav class="tabs" role="tablist" aria-label="看板页签">
+    <button type="button" class="tab active" role="tab" id="tab-overview" data-tab="overview"
+            aria-controls="panel-overview" aria-selected="true">① 经营总览</button>
+    <button type="button" class="tab" role="tab" id="tab-detail" data-tab="detail"
+            aria-controls="panel-detail" aria-selected="false" tabindex="-1">② 结构与明细</button>
+  </nav>
+
+  <main>
+    <section id="panel-overview" class="tab-panel" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head">
+            <div><h2 id="trendTitle">趋势</h2><p class="card-sub" id="trendSubtitle"></p></div>
+            <span class="badge">TREND</span>
+          </div>
+          <div class="chart-wrap lg" id="trendChart" role="img" aria-label="趋势图"></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div><h2 id="breakdownTitle">对比</h2><p class="card-sub" id="breakdownSubtitle"></p></div>
+            <span class="badge">COMPARE</span>
+          </div>
+          <div class="chart-wrap lg" id="breakdownChart" role="img" aria-label="维度对比图"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="panel-detail" class="tab-panel" role="tabpanel" aria-labelledby="tab-detail" hidden>
+      <div class="grid two">
+        <article class="card">
+          <div class="card-head">
+            <div><h2 id="mixTitle">结构</h2><p class="card-sub" id="mixSubtitle"></p></div>
+            <span class="badge">MIX</span>
+          </div>
+          <div class="chart-wrap" id="mixChart" role="img" aria-label="结构占比图"></div>
+        </article>
+        <article class="card">
+          <div class="card-head">
+            <div><h2>关键观察</h2><p class="card-sub">随当前筛选实时重算</p></div>
+            <span class="badge">INSIGHT</span>
+          </div>
+          <div class="insight-list" id="insightList"></div>
+        </article>
+      </div>
+      <article class="card table-card">
+        <div class="card-head">
+          <div><h2 id="tableTitle">明细</h2><p class="card-sub" id="tableSubtitle"></p></div>
+          <span class="badge">DETAIL</span>
+        </div>
+        <div class="table-scroll">
+          <table id="detailTable">
+            <caption class="sr-only" id="tableCaption">明细数据</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="page-foot">
+    <p id="sourceNote"></p>
+    <p id="metricNote"></p>
+    <p class="foot-meta">生成时间 <span id="footGeneratedAt">—</span> · 数据截止 <span id="footDataAsOf">—</span></p>
+  </footer>
+</div>
+
+<script id="dashboard-data" type="application/json">__DATA_JSON__</script>
+<script>__ECHARTS_JS__</script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = JSON.parse(document.getElementById('dashboard-data').textContent);
+  var META = DATA.meta;
+  var DIMENSIONS = Array.isArray(DATA.dimensions) ? DATA.dimensions : [];
+  var METRICS = DATA.metrics || {};
+  var CONFIG = DATA.dashboard || {};
+  var ROWS = Array.isArray(DATA.rows) ? DATA.rows : [];
+  var DATE_FIELD = CONFIG.date_field || 'date';
+  var ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+  var state = {
+    start: '',
+    end: '',
+    selected: {},
+    activeTab: 'overview',
+    preset: 'all'
+  };
+  var charts = {};
+  var tabInited = { overview: false, detail: false };
+  var dates = ROWS.map(function (r) { return normalizeDate(r[DATE_FIELD]); }).filter(Boolean).sort();
+  var MIN_DATE = dates.length ? dates[0] : '';
+  var MAX_DATE = dates.length ? dates[dates.length - 1] : '';
+
+  function $(id) { return document.getElementById(id); }
+  function setText(id, value) {
+    var el = $(id);
+    if (el) el.textContent = value == null ? '' : String(value);
+  }
+  function normalizeDate(value) {
+    if (typeof value !== 'string') return '';
+    var s = value.slice(0, 10);
+    return ISO_RE.test(s) ? s : '';
+  }
+  function parseDate(value) {
+    var d = new Date(value + 'T00:00:00Z');
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function shiftDate(value, days) {
+    var d = parseDate(value);
+    if (!d) return '';
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
+  }
+  function isDarkTheme() {
+    var scheme = getComputedStyle(document.documentElement).getPropertyValue('--color-scheme').trim();
+    return scheme === 'dark';
+  }
+  function formatMetric(value, metric) {
+    if (value == null || !isFinite(value)) return '—';
+    var cfg = metric || {};
+    var fmt = cfg.format || 'number';
+    if (fmt === 'percent') return (value * 100).toFixed(cfg.decimals == null ? 1 : cfg.decimals) + '%';
+    var digits = cfg.decimals == null ? (fmt === 'currency' ? 0 : 0) : cfg.decimals;
+    var text = Number(value).toLocaleString('zh-CN', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    });
+    if (fmt === 'currency') return (cfg.prefix || '¥') + text;
+    return text;
+  }
+  function formatCompact(value, metric) {
+    if (value == null || !isFinite(value)) return '—';
+    var fmt = (metric && metric.format) || 'number';
+    if (fmt === 'percent') return (value * 100).toFixed(0) + '%';
+    if (Math.abs(value) >= 10000) {
+      try {
+        return new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+      } catch (e) { /* fall through */ }
+    }
+    return Number(value).toLocaleString('zh-CN', { maximumFractionDigits: 1 });
+  }
+
+  function sum(rows, key) {
+    var total = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var v = Number(rows[i][key]);
+      if (isFinite(v)) total += v;
+    }
+    return total;
+  }
+  function aggregate(rows, metricKey) {
+    var m = METRICS[metricKey];
+    if (!m) return null;
+    if (m.agg === 'ratio') {
+      var den = sum(rows, m.denominator);
+      return den === 0 ? null : sum(rows, m.numerator) / den;
+    }
+    return sum(rows, metricKey);
+  }
+
+  function selectedSet(dim) {
+    if (!state.selected[dim.key]) state.selected[dim.key] = new Set(dim.options);
+    return state.selected[dim.key];
+  }
+  function getFilteredRows() {
+    return ROWS.filter(function (r) {
+      var d = normalizeDate(r[DATE_FIELD]);
+      if (!d) return false;
+      if (state.start && d < state.start) return false;
+      if (state.end && d > state.end) return false;
+      for (var i = 0; i < DIMENSIONS.length; i++) {
+        var dim = DIMENSIONS[i];
+        var set = selectedSet(dim);
+        if (set.size < dim.options.length && !set.has(String(r[dim.key]))) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderHeader() {
+    document.title = (META.title || '数据看板') + ' · 数据看板';
+    setText('pageTitle', META.title || '数据看板');
+    setText('pageSubtitle', META.subtitle || '');
+    setText('dataAsOf', META.data_as_of || '—');
+    setText('generatedAt', META.generated_at || '—');
+    setText('sourceNote', META.source_note ? '数据来源：' + META.source_note : '');
+    setText('metricNote', META.metric_note ? '口径说明：' + META.metric_note : '');
+    setText('footGeneratedAt', META.generated_at || '—');
+    setText('footDataAsOf', META.data_as_of || '—');
+  }
+
+  function renderKpis(rows) {
+    var host = $('kpiStrip');
+    if (!host) return;
+    host.textContent = '';
+    var keys = Array.isArray(CONFIG.kpis) && CONFIG.kpis.length ? CONFIG.kpis : Object.keys(METRICS).slice(0, 4);
+    var hasRows = rows.length > 0;
+    keys.forEach(function (key) {
+      var m = METRICS[key] || {};
+      var card = document.createElement('article');
+      card.className = 'kpi-card';
+      var label = document.createElement('div');
+      label.className = 'kpi-label';
+      label.textContent = m.label || key;
+      var value = document.createElement('div');
+      value.className = 'kpi-value';
+      value.textContent = hasRows ? formatMetric(aggregate(rows, key), m) : '—';
+      var sub = document.createElement('div');
+      sub.className = 'kpi-sub';
+      sub.textContent = hasRows ? kpiSubtext(key, rows) : '当前筛选无数据';
+      card.appendChild(label);
+      card.appendChild(value);
+      card.appendChild(sub);
+      host.appendChild(card);
+    });
+  }
+
+  function kpiSubtext(key, rows) {
+    var m = METRICS[key] || {};
+    if (m.agg === 'ratio') {
+      var numLabel = (METRICS[m.numerator] && METRICS[m.numerator].label) || m.numerator;
+      var denLabel = (METRICS[m.denominator] && METRICS[m.denominator].label) || m.denominator;
+      return numLabel + ' ÷ ' + denLabel;
+    }
+    var daySet = {};
+    rows.forEach(function (r) {
+      var d = normalizeDate(r[DATE_FIELD]);
+      if (d) daySet[d] = true;
+    });
+    var days = Object.keys(daySet).length;
+    if (!days) return '';
+    var avg = aggregate(rows, key) / days;
+    return '筛选区间 · 日均 ' + formatMetric(avg, m);
+  }
+
+  function renderInsights(rows) {
+    var host = $('insightList');
+    if (!host) return;
+    host.textContent = '';
+    if (!rows.length) {
+      var empty = document.createElement('div');
+      empty.className = 'insight-text';
+      empty.textContent = '当前筛选无数据，暂无可观察结论。';
+      host.appendChild(empty);
+      return;
+    }
+    var revenueKey = pickMetric('revenue', 'sum');
+    var marginKey = pickMetric('margin', 'ratio');
+    var revenue = aggregate(rows, revenueKey);
+    var margin = marginKey ? aggregate(rows, marginKey) : null;
+    var items = [];
+    var first = '当前筛选收入 ' + formatMetric(revenue, METRICS[revenueKey]);
+    if (marginKey && margin != null) first += '，' + (METRICS[marginKey].label || marginKey) + ' ' + formatMetric(margin, METRICS[marginKey]);
+    items.push(first + '。');
+    var dim1 = DIMENSIONS[0];
+    if (dim1) {
+      var top = topGroup(rows, dim1.key, revenueKey);
+      if (top) items.push((dim1.label || dim1.key) + '最高的是 ' + top.name + '，收入 ' + formatMetric(top.value, METRICS[revenueKey]) + '，占当前筛选 ' + top.share.toFixed(1) + '%。');
+    }
+    var dim2 = DIMENSIONS[1];
+    if (dim2) {
+      var top2 = topGroup(rows, dim2.key, revenueKey);
+      if (top2) items.push((dim2.label || dim2.key) + '最高的是 ' + top2.name + '，收入 ' + formatMetric(top2.value, METRICS[revenueKey]) + '，占当前筛选 ' + top2.share.toFixed(1) + '%。');
+    }
+    items.slice(0, 3).forEach(function (text, i) {
+      var item = document.createElement('div');
+      item.className = 'insight-item';
+      var idx = document.createElement('span');
+      idx.className = 'insight-index';
+      idx.textContent = String(i + 1).padStart(2, '0');
+      var body = document.createElement('div');
+      body.className = 'insight-text';
+      body.textContent = text;
+      item.appendChild(idx);
+      item.appendChild(body);
+      host.appendChild(item);
+    });
+  }
+
+  function pickMetric(preferred, agg) {
+    if (METRICS[preferred] && (!agg || METRICS[preferred].agg === agg)) return preferred;
+    var keys = Object.keys(METRICS);
+    for (var i = 0; i < keys.length; i++) {
+      if (!agg || METRICS[keys[i]].agg === agg) return keys[i];
+    }
+    return keys[0] || null;
+  }
+
+  function topGroup(rows, dimKey, metricKey) {
+    var map = {};
+    rows.forEach(function (r) {
+      var name = String(r[dimKey] == null ? '未标注' : r[dimKey]);
+      map[name] = (map[name] || 0) + (Number(r[metricKey]) || 0);
+    });
+    var entries = Object.keys(map).map(function (k) { return { name: k, value: map[k] }; });
+    entries.sort(function (a, b) { return b.value - a.value; });
+    var total = entries.reduce(function (s, e) { return s + e.value; }, 0);
+    if (!entries.length || !total) return entries[0] ? { name: entries[0].name, value: entries[0].value, share: 0 } : null;
+    return { name: entries[0].name, value: entries[0].value, share: entries[0].value / total * 100 };
+  }
+
+  function groupByDimension(rows, dimKey, metricKey) {
+    var map = {};
+    rows.forEach(function (r) {
+      var name = String(r[dimKey] == null ? '未标注' : r[dimKey]);
+      map[name] = (map[name] || 0) + (Number(r[metricKey]) || 0);
+    });
+    return Object.keys(map).map(function (k) { return { name: k, value: map[k] }; })
+      .sort(function (a, b) { return b.value - a.value; });
+  }
+
+  function buildTrendOption(rows, c) {
+    var metricKey = (CONFIG.trend && CONFIG.trend.metric) || pickMetric('revenue', 'sum');
+    var metric = METRICS[metricKey] || {};
+    var map = {};
+    rows.forEach(function (r) {
+      var d = normalizeDate(r[DATE_FIELD]);
+      if (!d) return;
+      map[d] = (map[d] || 0) + (Number(r[metricKey]) || 0);
+    });
+    var labels = Object.keys(map).sort();
+    var values = labels.map(function (d) { return Math.round(map[d] * 100) / 100; });
+    return {
+      backgroundColor: 'transparent',
+      animationDuration: 300,
+      grid: { left: 10, right: 18, top: 22, bottom: 8, containLabel: true },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: c.tooltipBg, borderColor: c.border, borderWidth: 1,
+        textStyle: { color: c.text1, fontFamily: c.font, fontSize: 12 },
+        valueFormatter: function (v) { return formatMetric(v, metric); }
+      },
+      xAxis: {
+        type: 'category', boundaryGap: false, data: labels,
+        axisLine: { lineStyle: { color: c.border } }, axisTick: { show: false },
+        axisLabel: { color: c.text3, fontSize: 11, hideOverlap: true }
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: c.grid } },
+        axisLine: { show: false }, axisTick: { show: false },
+        axisLabel: { color: c.text3, fontSize: 11, formatter: function (v) { return formatCompact(v, metric); } }
+      },
+      series: [{
+        name: metric.label || metricKey,
+        type: 'line',
+        data: values,
+        smooth: false,
+        symbol: 'circle', symbolSize: 5, showSymbol: false,
+        lineStyle: { width: 2.5, color: c.series[0] },
+        itemStyle: { color: c.series[0] },
+        areaStyle: { color: c.series[0], opacity: 0.08 }
+      }]
+    };
+  }
+
+  function buildBreakdownOption(rows, c) {
+    var cfg = CONFIG.breakdown || {};
+    var dimKey = cfg.dimension || (DIMENSIONS[0] && DIMENSIONS[0].key);
+    var metricKey = cfg.metric || pickMetric('revenue', 'sum');
+    var metric = METRICS[metricKey] || {};
+    var entries = dimKey ? groupByDimension(rows, dimKey, metricKey) : [];
+    if (entries.length > 8) {
+      var rest = entries.slice(7).reduce(function (s, e) { return s + e.value; }, 0);
+      entries = entries.slice(0, 7).concat([{ name: '其他', value: rest }]);
+    }
+    return {
+      backgroundColor: 'transparent',
+      animationDuration: 300,
+      grid: { left: 10, right: 14, top: 26, bottom: 8, containLabel: true },
+      tooltip: {
+        trigger: 'axis', axisPointer: { type: 'shadow' },
+        backgroundColor: c.tooltipBg, borderColor: c.border, borderWidth: 1,
+        textStyle: { color: c.text1, fontFamily: c.font, fontSize: 12 },
+        valueFormatter: function (v) { return formatMetric(v, metric); }
+      },
+      xAxis: {
+        type: 'category', data: entries.map(function (e) { return e.name; }),
+        axisLine: { lineStyle: { color: c.border } }, axisTick: { show: false },
+        axisLabel: { color: c.text3, fontSize: 11, interval: 0, hideOverlap: true }
+      },
+      yAxis: {
+        type: 'value',
+        splitLine: { lineStyle: { color: c.grid } },
+        axisLine: { show: false }, axisTick: { show: false },
+        axisLabel: { color: c.text3, fontSize: 11, formatter: function (v) { return formatCompact(v, metric); } }
+      },
+      series: [{
+        name: metric.label || metricKey,
+        type: 'bar',
+        data: entries.map(function (e) { return Math.round(e.value * 100) / 100; }),
+        barMaxWidth: 46,
+        itemStyle: { color: c.series[0], borderRadius: [4, 4, 0, 0] },
+        label: {
+          show: true, position: 'top', color: c.text2, fontSize: 11,
+          formatter: function (p) { return formatCompact(p.value, metric); }
+        }
+      }]
+    };
+  }
+
+  function buildMixOption(rows, c) {
+    var cfg = CONFIG.mix || {};
+    var dimKey = cfg.dimension || (DIMENSIONS[1] && DIMENSIONS[1].key) || (DIMENSIONS[0] && DIMENSIONS[0].key);
+    var metricKey = cfg.metric || pickMetric('revenue', 'sum');
+    var metric = METRICS[metricKey] || {};
+    var entries = dimKey ? groupByDimension(rows, dimKey, metricKey) : [];
+    var colors = c.series.slice(0, 8);
+    return {
+      backgroundColor: 'transparent',
+      animationDuration: 300,
+      color: colors,
+      tooltip: {
+        trigger: 'item',
+        backgroundColor: c.tooltipBg, borderColor: c.border, borderWidth: 1,
+        textStyle: { color: c.text1, fontFamily: c.font, fontSize: 12 },
+        valueFormatter: function (v) { return formatMetric(v, metric); }
+      },
+      legend: {
+        bottom: 0, left: 'center', itemWidth: 10, itemHeight: 10,
+        textStyle: { color: c.text2, fontSize: 11, fontFamily: c.font }
+      },
+      series: [{
+        type: 'pie',
+        radius: ['44%', '66%'],
+        center: ['50%', '43%'],
+        avoidLabelOverlap: true,
+        itemStyle: { borderColor: c.tooltipBg, borderWidth: 2, borderRadius: 3 },
+        label: {
+          show: true, color: c.text2, fontSize: 11, lineHeight: 15,
+          formatter: function (p) { return p.name + '\n' + p.percent.toFixed(1) + '%'; }
+        },
+        labelLine: { length: 8, length2: 6, lineStyle: { color: c.border } },
+        data: entries.map(function (e, i) {
+          return {
+            name: e.name,
+            value: Math.round(e.value * 100) / 100,
+            itemStyle: { color: colors[i % colors.length] }
+          };
+        })
+      }]
+    };
+  }
+
+  function chartTheme() {
+    var css = getComputedStyle(document.documentElement);
+    function v(name, fallback) {
+      var x = css.getPropertyValue(name).trim();
+      return x || fallback;
+    }
+    var series = [];
+    for (var i = 1; i <= 8; i++) series.push(v('--series-' + i, '#2563EB'));
+    return {
+      text1: v('--text-1', '#0F172A'),
+      text2: v('--text-2', '#475569'),
+      text3: v('--text-3', '#64748B'),
+      border: v('--border', '#E5E7EB'),
+      grid: v('--grid', '#EEF2F7'),
+      tooltipBg: v('--tooltip-bg', v('--card', '#FFFFFF')),
+      font: v('--font-sans', 'sans-serif'),
+      series: series
+    };
+  }
+
+  function hasECharts() {
+    return typeof echarts !== 'undefined' && echarts && typeof echarts.init === 'function';
+  }
+
+  function getChart(id) {
+    var el = $(id);
+    if (!el || !hasECharts()) return null;
+    if (!charts[id] || charts[id].getDom() !== el) {
+      if (charts[id]) charts[id].dispose();
+      charts[id] = echarts.init(el);
+    }
+    return charts[id];
+  }
+
+  function renderChart(id, option, empty) {
+    var el = $(id);
+    if (!el) return;
+    if (empty) {
+      el.classList.add('is-empty');
+      el.setAttribute('data-empty', '当前筛选无数据');
+      if (charts[id]) charts[id].clear();
+      return;
+    }
+    el.classList.remove('is-empty');
+    el.removeAttribute('data-empty');
+    var chart = getChart(id);
+    if (!chart) {
+      el.classList.add('is-empty');
+      el.setAttribute('data-empty', '图表库未加载');
+      return;
+    }
+    chart.setOption(option, true);
+  }
+
+  function renderOverviewCharts(rows) {
+    var empty = rows.length === 0;
+    var c = chartTheme();
+    setText('trendTitle', (CONFIG.trend && CONFIG.trend.title) || '趋势');
+    setText('trendSubtitle', (CONFIG.trend && CONFIG.trend.subtitle) || '');
+    setText('breakdownTitle', (CONFIG.breakdown && CONFIG.breakdown.title) || '对比');
+    setText('breakdownSubtitle', (CONFIG.breakdown && CONFIG.breakdown.subtitle) || '');
+    renderChart('trendChart', empty ? null : buildTrendOption(rows, c), empty);
+    renderChart('breakdownChart', empty ? null : buildBreakdownOption(rows, c), empty);
+  }
+
+  function renderDetailCharts(rows) {
+    var empty = rows.length === 0;
+    var c = chartTheme();
+    setText('mixTitle', (CONFIG.mix && CONFIG.mix.title) || '结构');
+    setText('mixSubtitle', (CONFIG.mix && CONFIG.mix.subtitle) || '');
+    renderChart('mixChart', empty ? null : buildMixOption(rows, c), empty);
+  }
+
+  function renderTable(rows) {
+    var table = $('detailTable');
+    if (!table) return;
+    var thead = table.querySelector('thead');
+    var tbody = table.querySelector('tbody');
+    var cfg = CONFIG.table || {};
+    var groupBy = Array.isArray(cfg.group_by) && cfg.group_by.length ? cfg.group_by : DIMENSIONS.map(function (d) { return d.key; });
+    var valueCols = Array.isArray(cfg.columns) && cfg.columns.length ? cfg.columns : Object.keys(METRICS).slice(0, 4);
+    var dimByKey = {};
+    DIMENSIONS.forEach(function (d) { dimByKey[d.key] = d; });
+    setText('tableTitle', cfg.title || '明细');
+    setText('tableSubtitle', cfg.subtitle || '');
+    setText('tableCaption', cfg.title || '明细数据');
+    thead.textContent = '';
+    tbody.textContent = '';
+
+    var headRow = document.createElement('tr');
+    groupBy.forEach(function (key) {
+      var th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = (dimByKey[key] && dimByKey[key].label) || key;
+      headRow.appendChild(th);
+    });
+    valueCols.forEach(function (key) {
+      var th = document.createElement('th');
+      th.scope = 'col';
+      th.className = 'num';
+      th.textContent = (METRICS[key] && METRICS[key].label) || key;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+
+    if (!rows.length) {
+      var emptyRow = document.createElement('tr');
+      var td = document.createElement('td');
+      td.colSpan = groupBy.length + valueCols.length;
+      td.className = 'empty-cell';
+      td.textContent = '当前筛选无数据';
+      emptyRow.appendChild(td);
+      tbody.appendChild(emptyRow);
+      return;
+    }
+
+    var groups = {};
+    rows.forEach(function (r) {
+      var parts = groupBy.map(function (k) { return String(r[k] == null ? '未标注' : r[k]); });
+      var key = parts.join('\u0001');
+      if (!groups[key]) groups[key] = { parts: parts, rows: [] };
+      groups[key].rows.push(r);
+    });
+    var list = Object.keys(groups).map(function (k) { return groups[k]; });
+    var sortCol = valueCols[0];
+    list.sort(function (a, b) {
+      var av = Number(aggregate(a.rows, sortCol));
+      var bv = Number(aggregate(b.rows, sortCol));
+      return (isFinite(bv) ? bv : 0) - (isFinite(av) ? av : 0);
+    });
+
+    function appendRow(parts, dataRows, isTotal) {
+      var tr = document.createElement('tr');
+      if (isTotal) tr.className = 'total-row';
+      parts.forEach(function (p) {
+        var td = document.createElement('td');
+        td.textContent = p;
+        tr.appendChild(td);
+      });
+      valueCols.forEach(function (key) {
+        var td = document.createElement('td');
+        td.className = 'num';
+        td.textContent = formatMetric(aggregate(dataRows, key), METRICS[key]);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+
+    list.forEach(function (g) { appendRow(g.parts, g.rows, false); });
+    var totalParts = groupBy.map(function (_, i) { return i === 0 ? '合计' : ''; });
+    appendRow(totalParts, rows, true);
+  }
+
+  function buildDimensionFilters() {
+    var host = $('dimensionFilters');
+    if (!host) return;
+    host.textContent = '';
+    DIMENSIONS.forEach(function (dim) {
+      var options = Array.isArray(dim.options) ? dim.options : [];
+      state.selected[dim.key] = new Set(options);
+      var group = document.createElement('div');
+      group.className = 'dim-group';
+      group.setAttribute('data-dim', dim.key);
+      var label = document.createElement('span');
+      label.className = 'filter-label';
+      label.textContent = dim.label || dim.key;
+      group.appendChild(label);
+      var all = makeChip(dim, '__ALL__', '全部');
+      group.appendChild(all);
+      options.forEach(function (opt) { group.appendChild(makeChip(dim, String(opt), String(opt))); });
+      host.appendChild(group);
+    });
+    updateChipStates();
+  }
+
+  function makeChip(dim, value, text) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.setAttribute('data-dim', dim.key);
+    btn.setAttribute('data-value', value);
+    btn.setAttribute('aria-pressed', 'false');
+    btn.textContent = text;
+    return btn;
+  }
+
+  function updateChipStates() {
+    var host = $('dimensionFilters');
+    if (!host) return;
+    Array.prototype.forEach.call(host.querySelectorAll('.chip'), function (btn) {
+      var dim = null;
+      for (var i = 0; i < DIMENSIONS.length; i++) {
+        if (DIMENSIONS[i].key === btn.getAttribute('data-dim')) {
+          dim = DIMENSIONS[i];
+          break;
+        }
+      }
+      if (!dim) return;
+      var options = Array.isArray(dim.options) ? dim.options : [];
+      var set = selectedSet(dim);
+      var val = btn.getAttribute('data-value');
+      var active = val === '__ALL__' ? set.size === options.length : (set.size < options.length && set.has(val));
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function handleChipClick(event) {
+    var btn = event.target.closest ? event.target.closest('.chip') : null;
+    if (!btn) return;
+    var key = btn.getAttribute('data-dim');
+    var value = btn.getAttribute('data-value');
+    var dim = null;
+    for (var i = 0; i < DIMENSIONS.length; i++) {
+      if (DIMENSIONS[i].key === key) { dim = DIMENSIONS[i]; break; }
+    }
+    if (!dim) return;
+    var options = (Array.isArray(dim.options) ? dim.options : []).map(String);
+    if (value === '__ALL__') {
+      state.selected[key] = new Set(options);
+    } else {
+      var set = selectedSet(dim);
+      if (set.size === options.length) {
+        state.selected[key] = new Set([value]);
+      } else if (set.has(value)) {
+        set.delete(value);
+        if (!set.size) state.selected[key] = new Set(options);
+      } else {
+        set.add(value);
+      }
+    }
+    updateChipStates();
+    renderAll();
+  }
+
+  function updateDateInputs() {
+    var start = $('dateStart');
+    var end = $('dateEnd');
+    if (!start || !end) return;
+    start.min = MIN_DATE;
+    start.max = MAX_DATE;
+    end.min = MIN_DATE;
+    end.max = MAX_DATE;
+    start.value = state.start;
+    end.value = state.end;
+    start.disabled = !MIN_DATE;
+    end.disabled = !MIN_DATE;
+  }
+
+  function updatePresetStates() {
+    Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
+      var days = btn.getAttribute('data-days');
+      var name = days ? days : btn.getAttribute('data-preset');
+      btn.classList.toggle('active', String(state.preset) === String(name));
+    });
+  }
+
+  function setPreset(days) {
+    if (!MIN_DATE || !MAX_DATE) return;
+    if (days === 'all') {
+      state.start = MIN_DATE;
+      state.end = MAX_DATE;
+      state.preset = 'all';
+    } else {
+      var n = Number(days);
+      state.start = shiftDate(MAX_DATE, -(n - 1));
+      if (state.start < MIN_DATE) state.start = MIN_DATE;
+      state.end = MAX_DATE;
+      state.preset = String(n);
+    }
+    updateDateInputs();
+    updatePresetStates();
+    renderAll();
+  }
+
+  function resetFilters() {
+    state.start = MIN_DATE;
+    state.end = MAX_DATE;
+    state.preset = 'all';
+    DIMENSIONS.forEach(function (dim) { state.selected[dim.key] = new Set((dim.options || []).map(String)); });
+    updateDateInputs();
+    updatePresetStates();
+    updateChipStates();
+    renderAll();
+  }
+
+  function handleDateChange() {
+    var startEl = $('dateStart');
+    var endEl = $('dateEnd');
+    if (!startEl || !endEl) return;
+    var newStart = normalizeDate(startEl.value) || MIN_DATE;
+    var newEnd = normalizeDate(endEl.value) || MAX_DATE;
+    if (newStart < MIN_DATE) newStart = MIN_DATE;
+    if (newEnd > MAX_DATE) newEnd = MAX_DATE;
+    if (newStart > newEnd) newEnd = newStart;
+    state.start = newStart;
+    state.end = newEnd;
+    state.preset = 'custom';
+    updateDateInputs();
+    updatePresetStates();
+    renderAll();
+  }
+
+  function renderAll() {
+    var rows = getFilteredRows();
+    var banner = $('emptyBanner');
+    if (banner) banner.hidden = rows.length > 0;
+    renderKpis(rows);
+    renderInsights(rows);
+    renderTable(rows);
+    if (tabInited[state.activeTab]) {
+      if (state.activeTab === 'overview') renderOverviewCharts(rows);
+      else renderDetailCharts(rows);
+    }
+  }
+
+  function resizeCharts() {
+    Object.keys(charts).forEach(function (id) {
+      if (charts[id]) charts[id].resize();
+    });
+  }
+
+  function setActiveTabUI(name) {
+    var tabs = document.querySelectorAll('.tab');
+    Array.prototype.forEach.call(tabs, function (tab) {
+      var on = tab.getAttribute('data-tab') === name;
+      tab.classList.toggle('active', on);
+      tab.setAttribute('aria-selected', on ? 'true' : 'false');
+      tab.tabIndex = on ? 0 : -1;
+    });
+    ['overview', 'detail'].forEach(function (panelName) {
+      var panel = $('panel-' + panelName);
+      if (panel) panel.hidden = panelName !== name;
+    });
+  }
+
+  function activateTab(name, initial) {
+    if (name !== 'overview' && name !== 'detail') name = 'overview';
+    state.activeTab = name;
+    setActiveTabUI(name);
+    if (!initial) {
+      try {
+        var url = new URL(window.location.href);
+        if (name === 'overview') url.searchParams.delete('tab');
+        else url.searchParams.set('tab', name);
+        window.history.replaceState(null, '', url.toString());
+      } catch (e) { /* file:// or restricted context */ }
+    }
+    if (!tabInited[name]) {
+      requestAnimationFrame(function () {
+        tabInited[name] = true;
+        if (state.activeTab !== name) return;
+        if (name === 'overview') renderOverviewCharts(getFilteredRows());
+        else renderDetailCharts(getFilteredRows());
+        requestAnimationFrame(resizeCharts);
+      });
+    } else {
+      if (name === 'overview') renderOverviewCharts(getFilteredRows());
+      else renderDetailCharts(getFilteredRows());
+      requestAnimationFrame(resizeCharts);
+    }
+  }
+
+  function setupTabs() {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        activateTab(tab.getAttribute('data-tab'), false);
+      });
+      tab.addEventListener('keydown', function (event) {
+        var idx = tabs.indexOf(tab);
+        var next = idx;
+        if (event.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (event.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        tabs[next].focus();
+        activateTab(tabs[next].getAttribute('data-tab'), false);
+      });
+    });
+  }
+
+  function boot() {
+    renderHeader();
+    state.start = MIN_DATE;
+    state.end = MAX_DATE;
+    state.preset = 'all';
+    var initialTab = 'overview';
+    try {
+      var param = new URLSearchParams(window.location.search).get('tab');
+      if (param === 'detail') initialTab = 'detail';
+    } catch (e) { /* ignore */ }
+    buildDimensionFilters();
+    updateDateInputs();
+    updatePresetStates();
+    var startEl = $('dateStart');
+    var endEl = $('dateEnd');
+    if (startEl) startEl.addEventListener('change', handleDateChange);
+    if (endEl) endEl.addEventListener('change', handleDateChange);
+    var filterHost = $('dimensionFilters');
+    if (filterHost) filterHost.addEventListener('click', handleChipClick);
+    var reset = $('resetBtn');
+    if (reset) reset.addEventListener('click', resetFilters);
+    Array.prototype.forEach.call(document.querySelectorAll('.preset'), function (btn) {
+      btn.addEventListener('click', function () {
+        var days = btn.getAttribute('data-days');
+        setPreset(days || 'all');
+      });
+    });
+    setupTabs();
+    renderAll();
+    activateTab(initialTab, true);
+    window.addEventListener('resize', function () {
+      requestAnimationFrame(resizeCharts);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
