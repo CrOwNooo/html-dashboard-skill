@@ -64,7 +64,9 @@ class DashboardSkillTests(unittest.TestCase):
                    "--min-kpi", "4", "--min-canvas", "2", "--min-table-rows", "5",
                    "--expect-text", "经营总览"])
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
-        self.assertTrue(res.stdout.startswith("PASS") or res.stdout.startswith("SKIP"), res.stdout)
+        lines = [ln for ln in res.stdout.strip().splitlines() if ln.strip()]
+        self.assertTrue(res.stdout.startswith("SKIP") or (lines and lines[-1].startswith("PASS")),
+                        res.stdout)
 
     def test_preflight_catches_broken_inline_script(self) -> None:
         bad = self.out / "bad-script.html"
